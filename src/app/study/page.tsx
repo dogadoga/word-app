@@ -1,152 +1,169 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { ArrowLeft, BookOpen, Folder, Play, Settings } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { ArrowLeft, BookOpen, Folder, Play, Settings } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { db } from '@/lib/database'
-import { Folder as FolderType, Deck } from '@/types'
+} from "@/components/ui/select";
+import { db } from "@/lib/database";
+import { Folder as FolderType, Deck } from "@/types";
 
 export default function StudyPage() {
-  const [folders, setFolders] = useState<FolderType[]>([])
-  const [decks, setDecks] = useState<Deck[]>([])
-  const [selectedScope, setSelectedScope] = useState<string>('none')
-  const [selectedScopeType, setSelectedScopeType] = useState<'deck' | 'folder'>('deck')
-  const [studyCount, setStudyCount] = useState('20')
-  const [studyOrder, setStudyOrder] = useState('shuffle')
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [folders, setFolders] = useState<FolderType[]>([]);
+  const [decks, setDecks] = useState<Deck[]>([]);
+  const [selectedScope, setSelectedScope] = useState<string>("none");
+  const [selectedScopeType, setSelectedScopeType] = useState<"deck" | "folder">(
+    "deck"
+  );
+  const [studyCount, setStudyCount] = useState("20");
+  const [studyOrder, setStudyOrder] = useState("shuffle");
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [checkedFilter, setCheckedFilter] = useState<"all" | "checked">("all");
 
   useEffect(() => {
-    loadData()
-  }, [])
+    loadData();
+  }, []);
 
   const loadData = async () => {
     try {
-      await db.initialize()
+      await db.initialize();
       const [foldersData, decksData] = await Promise.all([
-        db.folders.orderBy('name').toArray(),
-        db.decks.orderBy('name').toArray()
-      ])
-      setFolders(foldersData)
-      setDecks(decksData)
+        db.folders.orderBy("name").toArray(),
+        db.decks.orderBy("name").toArray(),
+      ]);
+      setFolders(foldersData);
+      setDecks(decksData);
     } catch (error) {
-      console.error('データの読み込みに失敗しました:', error)
+      console.error("データの読み込みに失敗しました:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  const filteredFolders = folders.filter(folder =>
+  const filteredFolders = folders.filter((folder) =>
     folder.name.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+  );
 
-  const filteredDecks = decks.filter(deck =>
+  const filteredDecks = decks.filter((deck) =>
     deck.name.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+  );
 
   const handleStartStudy = async () => {
-    if (selectedScope === 'none') {
-      alert('学習する範囲を選択してください')
-      return
+    if (selectedScope === "none") {
+      alert("学習する範囲を選択してください");
+      return;
     }
 
     try {
-      let cards: any[] = []
-      
-      // プレフィックスを除去してIDを取得
-      const scopeId = selectedScope.startsWith('deck_') 
-        ? parseInt(selectedScope.replace('deck_', ''), 10)
-        : selectedScope.startsWith('folder_')
-        ? parseInt(selectedScope.replace('folder_', ''), 10)
-        : 0
+      let cards: any[] = [];
 
-      if (selectedScopeType === 'deck') {
+      // プレフィックスを除去してIDを取得
+      const scopeId = selectedScope.startsWith("deck_")
+        ? parseInt(selectedScope.replace("deck_", ""), 10)
+        : selectedScope.startsWith("folder_")
+        ? parseInt(selectedScope.replace("folder_", ""), 10)
+        : 0;
+
+      if (selectedScopeType === "deck") {
         // 特定の単語帳のカードを取得
-        cards = await db.cards.where('deckId').equals(scopeId).toArray()
-      } else if (selectedScopeType === 'folder') {
+        cards = await db.cards.where("deckId").equals(scopeId).toArray();
+      } else if (selectedScopeType === "folder") {
         // フォルダ内の全単語帳のカードを取得
-        const folderDecks = await db.decks.where('folderId').equals(scopeId).toArray()
-        const deckIds = folderDecks.map(d => d.id!)
-        cards = await db.cards.where('deckId').anyOf(deckIds).toArray()
+        const folderDecks = await db.decks
+          .where("folderId")
+          .equals(scopeId)
+          .toArray();
+        const deckIds = folderDecks.map((d) => d.id!);
+        cards = await db.cards.where("deckId").anyOf(deckIds).toArray();
+      }
+
+      // チェック済みのみ
+      if (checkedFilter === "checked") {
+        cards = cards.filter((c) => c.checked);
       }
 
       if (cards.length === 0) {
-        alert('選択した範囲にカードがありません')
-        return
+        alert("選択した範囲にカードがありません");
+        return;
       }
 
       // カードをシャッフルまたはソート
-      if (studyOrder === 'shuffle') {
-        cards = cards.sort(() => Math.random() - 0.5)
-      } else if (studyOrder === 'created') {
-        cards = cards.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-      } else if (studyOrder === 'updated') {
-        cards = cards.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-      } else if (studyOrder === 'difficulty') {
-        cards = cards.sort((a, b) => a.difficulty - b.difficulty)
+      if (studyOrder === "shuffle") {
+        cards = cards.sort(() => Math.random() - 0.5);
+      } else if (studyOrder === "created") {
+        cards = cards.sort(
+          (a, b) =>
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
+      } else if (studyOrder === "updated") {
+        cards = cards.sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        );
+      } else if (studyOrder === "difficulty") {
+        cards = cards.sort((a, b) => a.difficulty - b.difficulty);
       }
 
       // 指定された数に制限
-      const count = parseInt(studyCount, 10)
-      const studyCards = cards.slice(0, Math.min(count, cards.length))
+      const count = parseInt(studyCount, 10);
+      const studyCards = cards.slice(0, Math.min(count, cards.length));
 
       // 学習セッションページに遷移
-      const cardIds = studyCards.map(c => c.id).join(',')
-      console.log('学習開始:', {
+      const cardIds = studyCards.map((c) => c.id).join(",");
+      console.log("学習開始:", {
         scopeType: selectedScopeType,
         scopeId: scopeId,
         cardIds: cardIds,
         order: studyOrder,
-        studyCards: studyCards.length
-      })
-      
+        studyCards: studyCards.length,
+      });
+
       const params = new URLSearchParams({
         scopeType: selectedScopeType,
         scopeId: scopeId.toString(),
         cardIds: cardIds,
         order: studyOrder,
-      })
-      const url = `/study/session?${params}`
-      console.log('遷移先URL:', url)
-      window.location.href = url
+      });
+      const url = `/study/session?${params}`;
+      console.log("遷移先URL:", url);
+      window.location.href = url;
     } catch (error) {
-      console.error('学習開始エラー:', error)
-      alert('学習を開始できませんでした')
+      console.error("学習開始エラー:", error);
+      alert("学習を開始できませんでした");
     }
-  }
+  };
 
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center">読み込み中...</div>
       </div>
-    )
+    );
   }
 
   const scopeOptions = [
-    ...filteredDecks.map(deck => ({
+    ...filteredDecks.map((deck) => ({
       value: `deck_${deck.id}`,
       label: `📖 ${deck.name}`,
-      type: 'deck' as const,
-      id: deck.id!
+      type: "deck" as const,
+      id: deck.id!,
     })),
-    ...filteredFolders.map(folder => ({
+    ...filteredFolders.map((folder) => ({
       value: `folder_${folder.id}`,
       label: `📁 ${folder.name}`,
-      type: 'folder' as const,
-      id: folder.id!
-    }))
-  ]
+      type: "folder" as const,
+      id: folder.id!,
+    })),
+  ];
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-2xl">
@@ -203,13 +220,15 @@ export default function StudyPage() {
               <label className="text-sm font-medium">
                 学習範囲 <span className="text-destructive">*</span>
               </label>
-              <Select 
-                value={selectedScope} 
+              <Select
+                value={selectedScope}
                 onValueChange={(value) => {
-                  setSelectedScope(value)
-                  const option = scopeOptions.find(opt => opt.value === value)
+                  setSelectedScope(value);
+                  const option = scopeOptions.find(
+                    (opt) => opt.value === value
+                  );
                   if (option) {
-                    setSelectedScopeType(option.type)
+                    setSelectedScopeType(option.type);
                   }
                 }}
               >
@@ -217,7 +236,9 @@ export default function StudyPage() {
                   <SelectValue placeholder="学習する範囲を選択してください" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none" disabled>範囲を選択してください</SelectItem>
+                  <SelectItem value="none" disabled>
+                    範囲を選択してください
+                  </SelectItem>
                   {scopeOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -229,9 +250,7 @@ export default function StudyPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <label className="text-sm font-medium">
-                  出題数
-                </label>
+                <label className="text-sm font-medium">出題数</label>
                 <Select value={studyCount} onValueChange={setStudyCount}>
                   <SelectTrigger>
                     <SelectValue />
@@ -248,9 +267,7 @@ export default function StudyPage() {
               </div>
 
               <div className="grid gap-2">
-                <label className="text-sm font-medium">
-                  出題順序
-                </label>
+                <label className="text-sm font-medium">出題順序</label>
                 <Select value={studyOrder} onValueChange={setStudyOrder}>
                   <SelectTrigger>
                     <SelectValue />
@@ -265,9 +282,25 @@ export default function StudyPage() {
               </div>
             </div>
 
-            <Button 
+            <div className="grid gap-2">
+              <label className="text-sm font-medium">対象カード</label>
+              <Select
+                value={checkedFilter}
+                onValueChange={(v) => setCheckedFilter(v as "all" | "checked")}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">すべて</SelectItem>
+                  <SelectItem value="checked">チェック済みのみ</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
               onClick={handleStartStudy}
-              disabled={selectedScope === 'none'}
+              disabled={selectedScope === "none"}
               className="w-full"
               size="lg"
             >
@@ -278,5 +311,5 @@ export default function StudyPage() {
         </Card>
       )}
     </div>
-  )
+  );
 }
