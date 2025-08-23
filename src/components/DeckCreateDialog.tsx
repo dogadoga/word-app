@@ -32,7 +32,7 @@ export function DeckCreateDialog({ onDeckCreated }: DeckCreateDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const [folderId, setFolderId] = useState<string>('')
+  const [folderId, setFolderId] = useState<string>('none')
   const [folders, setFolders] = useState<Folder[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
@@ -67,7 +67,7 @@ export function DeckCreateDialog({ onDeckCreated }: DeckCreateDialogProps) {
       const deck: Deck = {
         name: name.trim(),
         description: description.trim() || undefined,
-        folderId: folderId ? parseInt(folderId, 10) : undefined,
+        folderId: folderId && folderId !== 'none' ? parseInt(folderId, 10) : undefined,
         createdAt: now,
         updatedAt: now,
       }
@@ -82,7 +82,7 @@ export function DeckCreateDialog({ onDeckCreated }: DeckCreateDialogProps) {
       onDeckCreated?.(createdDeck)
       setName('')
       setDescription('')
-      setFolderId('')
+      setFolderId('none')
       setIsOpen(false)
       console.log('単語帳作成成功')
     } catch (error) {
@@ -153,7 +153,7 @@ export function DeckCreateDialog({ onDeckCreated }: DeckCreateDialogProps) {
                   <SelectValue placeholder="フォルダを選択..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">フォルダなし</SelectItem>
+                  <SelectItem value="none">フォルダなし</SelectItem>
                   {folders.map((folder) => (
                     <SelectItem key={folder.id} value={String(folder.id)}>
                       {folder.name}
