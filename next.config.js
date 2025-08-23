@@ -7,7 +7,7 @@ const withPWA = require('next-pwa')({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  typedRoutes: true,
+  // typedRoutes: true, // 一時的に無効化
 };
 
 module.exports = withPWA(nextConfig);
