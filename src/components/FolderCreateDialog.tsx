@@ -30,8 +30,12 @@ export function FolderCreateDialog({ onFolderCreated }: FolderCreateDialogProps)
     if (!name.trim() || isLoading) return
 
     setIsLoading(true)
+    console.log('フォルダ作成開始:', { name })
+
     try {
       await db.initialize()
+      console.log('データベース初期化完了')
+
       const now = new Date()
       const folder: Folder = {
         name: name.trim(),
@@ -39,15 +43,25 @@ export function FolderCreateDialog({ onFolderCreated }: FolderCreateDialogProps)
         updatedAt: now,
       }
 
+      console.log('作成するフォルダ:', folder)
       const id = await db.folders.add(folder)
+      console.log('フォルダ作成完了、ID:', id)
+
       const createdFolder = { ...folder, id }
+      console.log('作成されたフォルダ:', createdFolder)
 
       onFolderCreated?.(createdFolder)
       setName('')
       setIsOpen(false)
+      console.log('フォルダ作成成功')
     } catch (error) {
       console.error('フォルダの作成に失敗しました:', error)
-      alert('フォルダの作成に失敗しました')
+      console.error('エラーの詳細:', {
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+        name: name.trim(),
+      })
+      alert(`フォルダの作成に失敗しました: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       setIsLoading(false)
     }

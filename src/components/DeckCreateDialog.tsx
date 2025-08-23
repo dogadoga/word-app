@@ -57,8 +57,12 @@ export function DeckCreateDialog({ onDeckCreated }: DeckCreateDialogProps) {
     if (!name.trim() || isLoading) return
 
     setIsLoading(true)
+    console.log('単語帳作成開始:', { name, description, folderId })
+
     try {
       await db.initialize()
+      console.log('データベース初期化完了')
+
       const now = new Date()
       const deck: Deck = {
         name: name.trim(),
@@ -68,17 +72,29 @@ export function DeckCreateDialog({ onDeckCreated }: DeckCreateDialogProps) {
         updatedAt: now,
       }
 
+      console.log('作成するデック:', deck)
       const id = await db.decks.add(deck)
+      console.log('デック作成完了、ID:', id)
+
       const createdDeck = { ...deck, id }
+      console.log('作成されたデック:', createdDeck)
 
       onDeckCreated?.(createdDeck)
       setName('')
       setDescription('')
       setFolderId('')
       setIsOpen(false)
+      console.log('単語帳作成成功')
     } catch (error) {
       console.error('単語帳の作成に失敗しました:', error)
-      alert('単語帳の作成に失敗しました')
+      console.error('エラーの詳細:', {
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+        name: name.trim(),
+        description: description.trim(),
+        folderId: folderId,
+      })
+      alert(`単語帳の作成に失敗しました: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       setIsLoading(false)
     }

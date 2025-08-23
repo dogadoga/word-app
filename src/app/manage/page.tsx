@@ -11,6 +11,11 @@ import { DeckCreateDialog } from '@/components/DeckCreateDialog'
 import { db } from '@/lib/database'
 import { Folder as FolderType, Deck } from '@/types'
 
+// テストヘルパーをインポート（開発環境のみ）
+if (process.env.NODE_ENV === 'development') {
+  import('@/utils/test-helpers')
+}
+
 export default function ManagePage() {
   const [folders, setFolders] = useState<FolderType[]>([])
   const [decks, setDecks] = useState<Deck[]>([])
