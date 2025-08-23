@@ -27,7 +27,7 @@ function StudySessionInner() {
   const [results, setResults] = useState<StudyResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [startTime] = useState(new Date());
-  const [retryQueue, setRetryQueue] = useState<number[]>([]);
+  // 直近は再出題キュー機能を無効化（戻ってしまう問題の回避）
 
   useEffect(() => {
     loadStudySession();
@@ -158,15 +158,7 @@ function StudySessionInner() {
       };
       setResults(newResults);
 
-      // 不正解の場合は再出題キューに追加（最大3回まで）
-      if (!correct && currentResult.attempts < 3) {
-        const insertIndex = Math.min(currentIndex + 3, cards.length);
-        setRetryQueue((prev) => [
-          ...prev.slice(0, insertIndex - currentIndex - 1),
-          currentIndex,
-          ...prev.slice(insertIndex - currentIndex - 1),
-        ]);
-      }
+      // 再出題キューは一旦無効化
     } catch (error) {
       console.error("統計更新エラー:", error);
     }
@@ -178,13 +170,7 @@ function StudySessionInner() {
   const moveToNextCard = () => {
     setShowAnswer(false);
 
-    // 再出題キューにカードがある場合
-    if (retryQueue.length > 0) {
-      const nextRetryIndex = retryQueue[0];
-      setRetryQueue((prev) => prev.slice(1));
-      setCurrentIndex(nextRetryIndex);
-      return;
-    }
+    // 再出題キューは未使用
 
     // 通常の次のカードへ
     if (currentIndex < cards.length - 1) {
@@ -270,7 +256,7 @@ function StudySessionInner() {
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <Link href="/study">
-            <Button variant="ghost" size="icon">
+            <Button type="button" variant="ghost" size="icon">
               <ArrowLeft className="h-4 w-4" />
             </Button>
           </Link>
@@ -314,6 +300,7 @@ function StudySessionInner() {
       <div className="flex flex-col gap-4">
         {!showAnswer ? (
           <Button
+            type="button"
             onClick={() => setShowAnswer(true)}
             size="lg"
             className="w-full"
@@ -324,6 +311,7 @@ function StudySessionInner() {
         ) : (
           <div className="grid grid-cols-2 gap-4">
             <Button
+              type="button"
               onClick={() => handleAnswer(false)}
               variant="outline"
               size="lg"
@@ -333,6 +321,7 @@ function StudySessionInner() {
               覚えていない
             </Button>
             <Button
+              type="button"
               onClick={() => handleAnswer(true)}
               size="lg"
               className="bg-green-600 hover:bg-green-700"
