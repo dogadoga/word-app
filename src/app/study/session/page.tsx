@@ -63,23 +63,48 @@ export default function StudySessionPage() {
 
   const loadStudySession = async () => {
     try {
+      console.log('学習セッション読み込み開始')
+      console.log('URL検索パラメータ:', Object.fromEntries(searchParams.entries()))
+      
       const cardIds = searchParams.get('cardIds')
+      console.log('cardIds:', cardIds)
+      
       if (!cardIds) {
+        console.error('cardIds が見つかりません')
         router.push('/study')
         return
       }
 
       const ids = cardIds.split(',').map(id => parseInt(id, 10))
+      console.log('解析されたID:', ids)
+      
       await db.initialize()
+      console.log('データベース初期化完了')
+      
       const cardsData = await db.cards.where('id').anyOf(ids).toArray()
+      console.log('取得されたカード:', cardsData)
       
       // 元の順序を保持
       const orderedCards = ids.map(id => cardsData.find(card => card.id === id)).filter(Boolean) as CardType[]
+      console.log('順序付けされたカード:', orderedCards)
+      
+      if (orderedCards.length === 0) {
+        console.error('有効なカードが見つかりません')
+        alert('カードが見つかりませんでした')
+        router.push('/study')
+        return
+      }
       
       setCards(orderedCards)
       setResults(orderedCards.map(card => ({ cardId: card.id!, correct: false, attempts: 0 })))
+      console.log('学習セッション読み込み完了')
     } catch (error) {
       console.error('学習セッション読み込みエラー:', error)
+      console.error('エラーの詳細:', {
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+        searchParams: Object.fromEntries(searchParams.entries())
+      })
       alert('学習セッションの読み込みに失敗しました')
       router.push('/study')
     } finally {

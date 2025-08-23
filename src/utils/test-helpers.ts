@@ -103,16 +103,42 @@ export async function checkDatabaseStatus() {
   }
 }
 
+// 特定のカードIDでの学習テスト用
+export async function startTestStudy() {
+  try {
+    await checkDatabaseStatus()
+    const status = await checkDatabaseStatus()
+    
+    if (status.cards === 0) {
+      console.log('カードがないため、サンプルデータを作成します')
+      await createSampleData()
+    }
+    
+    const cards = await db.cards.toArray()
+    if (cards.length > 0) {
+      const cardIds = cards.slice(0, 3).map(c => c.id).join(',')
+      const testUrl = `/study/session?scopeType=deck&scopeId=1&cardIds=${cardIds}&order=shuffle`
+      console.log('テスト用学習URL:', testUrl)
+      console.log('このURLをブラウザで開いてテストしてください')
+      return testUrl
+    }
+  } catch (error) {
+    console.error('テスト学習開始エラー:', error)
+  }
+}
+
 // ブラウザのコンソールでテスト関数を使用可能にする
 if (typeof window !== 'undefined') {
   (window as any).testHelpers = {
     createSampleData,
     clearDatabase,
     checkDatabaseStatus,
+    startTestStudy,
   }
   console.log('テスト用関数が window.testHelpers で利用可能になりました')
   console.log('使用例:')
   console.log('- window.testHelpers.createSampleData()')
   console.log('- window.testHelpers.clearDatabase()')
   console.log('- window.testHelpers.checkDatabaseStatus()')
+  console.log('- window.testHelpers.startTestStudy()')
 }

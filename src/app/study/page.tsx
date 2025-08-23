@@ -101,13 +101,24 @@ export default function StudyPage() {
       const studyCards = cards.slice(0, Math.min(count, cards.length))
 
       // 学習セッションページに遷移
+      const cardIds = studyCards.map(c => c.id).join(',')
+      console.log('学習開始:', {
+        scopeType: selectedScopeType,
+        scopeId: scopeId,
+        cardIds: cardIds,
+        order: studyOrder,
+        studyCards: studyCards.length
+      })
+      
       const params = new URLSearchParams({
         scopeType: selectedScopeType,
         scopeId: scopeId.toString(),
-        cardIds: studyCards.map(c => c.id).join(','),
+        cardIds: cardIds,
         order: studyOrder,
       })
-      window.location.href = `/study/session?${params}`
+      const url = `/study/session?${params}`
+      console.log('遷移先URL:', url)
+      window.location.href = url
     } catch (error) {
       console.error('学習開始エラー:', error)
       alert('学習を開始できませんでした')
