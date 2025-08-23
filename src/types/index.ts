@@ -25,9 +25,6 @@ export interface Card {
   deckId: number;
   question: string;
   answer: string;
-  description?: string;
-  tags: string[];
-  difficulty: 1 | 2 | 3 | 4 | 5;
   checked: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -36,7 +33,7 @@ export interface Card {
 
 export interface StudyHistory {
   id?: number;
-  scopeType: 'deck' | 'folder';
+  scopeType: "deck" | "folder";
   scopeId: number;
   date: string; // YYYY-MM-DD
   correct: number;
@@ -59,9 +56,6 @@ export interface StudySession {
 export interface ImportExportCard {
   question: string;
   answer: string;
-  description?: string;
-  tags?: string;
-  difficulty?: number;
   checked?: boolean;
 }
 
@@ -74,15 +68,12 @@ export interface ExportData {
   cards: ImportExportCard[];
 }
 
-export type SortOrder = 'asc' | 'desc';
-export type SortBy = 'createdAt' | 'updatedAt' | 'difficulty' | 'question';
-export type StudyOrder = 'shuffle' | 'created' | 'updated' | 'difficulty';
+export type SortOrder = "asc" | "desc";
+export type SortBy = "createdAt" | "updatedAt" | "question";
+export type StudyOrder = "shuffle" | "created" | "updated";
 
 export interface FilterOptions {
   search?: string;
-  tags?: string[];
-  difficultyMin?: number;
-  difficultyMax?: number;
   checked?: boolean;
 }
 

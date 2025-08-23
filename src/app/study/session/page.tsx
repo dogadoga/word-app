@@ -305,29 +305,7 @@ function StudySessionInner() {
                 {currentCard.answer}
               </div>
 
-              {currentCard.description && (
-                <div>
-                  <div className="text-sm font-medium text-muted-foreground mb-2">
-                    詳細
-                  </div>
-                  <div className="text-sm text-muted-foreground leading-relaxed">
-                    {currentCard.description}
-                  </div>
-                </div>
-              )}
-
-              {currentCard.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-3">
-                  {currentCard.tags.map((tag, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-1 bg-secondary text-xs rounded"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
+              {/* 詳細・タグは廃止 */}
             </div>
           )}
         </CardContent>

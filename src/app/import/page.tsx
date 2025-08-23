@@ -25,9 +25,6 @@ interface ImportData {
     cards: Array<{
       question: string;
       answer: string;
-      description?: string;
-      tags?: string[];
-      difficulty?: 1 | 2 | 3 | 4 | 5;
     }>;
   }>;
 }
@@ -87,15 +84,6 @@ export default function ImportPage() {
       const answerIndex = headers.findIndex(
         (h) => h.includes("answer") || h.includes("答え")
       );
-      const descriptionIndex = headers.findIndex(
-        (h) => h.includes("description") || h.includes("説明")
-      );
-      const tagsIndex = headers.findIndex(
-        (h) => h.includes("tags") || h.includes("タグ")
-      );
-      const difficultyIndex = headers.findIndex(
-        (h) => h.includes("difficulty") || h.includes("難易度")
-      );
 
       if (
         questionIndex >= 0 &&
@@ -104,21 +92,9 @@ export default function ImportPage() {
         values[answerIndex]
       ) {
         cards.push({
-          deckId: 0, // Will be set later
+          deckId: 0,
           question: values[questionIndex],
           answer: values[answerIndex],
-          description: descriptionIndex >= 0 ? values[descriptionIndex] : "",
-          tags:
-            tagsIndex >= 0
-              ? values[tagsIndex].split("|").filter((t) => t.trim())
-              : [],
-          difficulty:
-            difficultyIndex >= 0
-              ? (Math.min(
-                  5,
-                  Math.max(1, parseInt(values[difficultyIndex]) || 3)
-                ) as 1 | 2 | 3 | 4 | 5)
-              : 3,
           checked: false,
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -127,7 +103,7 @@ export default function ImportPage() {
             incorrect: 0,
             lastAnsweredAt: undefined,
           },
-        });
+        } as CardType);
       }
     }
 
@@ -177,7 +153,6 @@ export default function ImportPage() {
 
         if (importData.decks) {
           for (const deckData of importData.decks) {
-            // デッキを作成
             const deckId = await db.decks.add({
               name: deckData.name,
               description: deckData.description || "",
@@ -186,15 +161,11 @@ export default function ImportPage() {
               updatedAt: new Date(),
             });
 
-            // カードを追加
             for (const cardData of deckData.cards) {
               await db.cards.add({
                 deckId,
                 question: cardData.question,
                 answer: cardData.answer,
-                description: cardData.description || "",
-                tags: cardData.tags || [],
-                difficulty: cardData.difficulty || 3,
                 checked: false,
                 createdAt: new Date(),
                 updatedAt: new Date(),
@@ -203,7 +174,7 @@ export default function ImportPage() {
                   incorrect: 0,
                   lastAnsweredAt: undefined,
                 },
-              });
+              } as CardType);
             }
           }
 
@@ -284,17 +255,11 @@ export default function ImportPage() {
         return `"${safe}"`;
       };
 
-      const header = ["問題", "答え", "説明", "タグ", "難易度"];
+      const header = ["問題", "答え"];
       const rows = [header.join(",")];
 
       for (const card of cards) {
-        const row = [
-          toCsvField(card.question),
-          toCsvField(card.answer),
-          toCsvField(card.description || ""),
-          toCsvField((card.tags || []).join("|")),
-          String(card.difficulty ?? 3),
-        ];
+        const row = [toCsvField(card.question), toCsvField(card.answer)];
         rows.push(row.join(","));
       }
 
@@ -321,9 +286,8 @@ export default function ImportPage() {
     loadDecks();
   }, []);
 
-  const csvExample = `問題,答え,説明,タグ,難易度
-EC2とは何ですか？,Amazon Elastic Compute Cloud,AWSのクラウド仮想サーバーサービス,AWS|コンピューティング,2
-S3とは何ですか？,Amazon Simple Storage Service,AWSのオブジェクトストレージサービス,AWS|ストレージ,2`;
+  const csvExample = `問題,答え
+EC2とは何ですか？,Amazon Elastic Compute Cloud`;
 
   const jsonExample = {
     decks: [
@@ -334,9 +298,6 @@ S3とは何ですか？,Amazon Simple Storage Service,AWSのオブジェクト�
           {
             question: "EC2とは何ですか？",
             answer: "Amazon Elastic Compute Cloud",
-            description: "AWSのクラウド仮想サーバーサービス",
-            tags: ["AWS", "コンピューティング"],
-            difficulty: 2,
           },
         ],
       },
@@ -431,7 +392,7 @@ S3とは何ですか？,Amazon Simple Storage Service,AWSのオブジェクト�
                     rows={6}
                   />
                   <p className="text-xs text-muted-foreground mt-1">
-                    ヘッダー行を含めてください。タグは「|」で区切ってください。
+                    ヘッダー行（問題,答え）を含めてください。
                   </p>
                 </div>
               </>
@@ -531,8 +492,7 @@ S3とは何ですか？,Amazon Simple Storage Service,AWSのオブジェクト�
                 </div>
 
                 <p className="text-sm text-muted-foreground">
-                  この形式は列: 問題, 答え, 説明, タグ(|区切り), 難易度
-                  を含みます。
+                  この形式は列: 問題, 答え を含みます。
                 </p>
                 <Button onClick={exportDeckToCsv} className="w-full">
                   <FileText className="h-4 w-4 mr-2" />
