@@ -14,17 +14,15 @@ export default function HomePage() {
       </header>
 
       <div className="grid gap-4 md:grid-cols-3 max-w-4xl mx-auto">
-        <Link href="/study">
-          <div className="p-6 border rounded-lg hover:shadow-md transition-shadow cursor-pointer">
-            <div className="flex items-center gap-3 mb-3">
-              <BookOpen className="h-6 w-6 text-primary" />
-              <h2 className="text-xl font-semibold">学習を開始</h2>
-            </div>
-            <p className="text-muted-foreground">
-              既存の単語帳から学習を開始します
-            </p>
+        <div className="p-6 border rounded-lg hover:shadow-md transition-shadow cursor-pointer opacity-50">
+          <div className="flex items-center gap-3 mb-3">
+            <BookOpen className="h-6 w-6 text-primary" />
+            <h2 className="text-xl font-semibold">学習を開始</h2>
           </div>
-        </Link>
+          <p className="text-muted-foreground">
+            既存の単語帳から学習を開始します（準備中）
+          </p>
+        </div>
 
         <Link href="/manage">
           <div className="p-6 border rounded-lg hover:shadow-md transition-shadow cursor-pointer">

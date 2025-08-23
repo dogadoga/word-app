@@ -17,11 +17,6 @@ export class WordAppDatabase extends Dexie {
       studyHistory: '++id, scopeType, scopeId, date, createdAt'
     });
 
-    // データベースが開かれる前に実行されるフック
-    this.on('opening', () => {
-      console.log('Opening WordApp database...');
-    });
-
     // データベースが準備完了した時のフック
     this.on('ready', () => {
       console.log('WordApp database ready');
