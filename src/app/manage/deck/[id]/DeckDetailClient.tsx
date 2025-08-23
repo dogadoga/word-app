@@ -281,10 +281,10 @@ export default function DeckDetailClient({ deckId }: { deckId: number }) {
               <SelectValue placeholder="並び順" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="updatedAt-desc">更新日(新しい順)</SelectItem>
-              <SelectItem value="updatedAt-asc">更新日(古い順)</SelectItem>
-              <SelectItem value="createdAt-desc">作成日(新しい順)</SelectItem>
-              <SelectItem value="createdAt-asc">作成日(古い順)</SelectItem>
+              <SelectItem value="updatedAt-desc">更新日時(新しい順)</SelectItem>
+              <SelectItem value="updatedAt-asc">更新日時(古い順)</SelectItem>
+              <SelectItem value="createdAt-desc">作成日時(新しい順)</SelectItem>
+              <SelectItem value="createdAt-asc">作成日時(古い順)</SelectItem>
               <SelectItem value="question-asc">問題文(昇順)</SelectItem>
               <SelectItem value="question-desc">問題文(降順)</SelectItem>
             </SelectContent>
@@ -355,10 +355,9 @@ export default function DeckDetailClient({ deckId }: { deckId: number }) {
                     {/* 説明/タグ表示廃止 */}
 
                     <div className="text-xs text-muted-foreground">
-                      作成: {new Date(card.createdAt).toLocaleDateString()} |
-                      更新: {new Date(card.updatedAt).toLocaleDateString()} |
-                      正解: {card.stats.correct}回 | 不正解:{" "}
-                      {card.stats.incorrect}回
+                      作成: {new Date(card.createdAt).toLocaleString()} | 更新:{" "}
+                      {new Date(card.updatedAt).toLocaleString()} | 正解:{" "}
+                      {card.stats.correct}回 | 不正解: {card.stats.incorrect}回
                     </div>
                   </div>
 
