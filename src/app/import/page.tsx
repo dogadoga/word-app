@@ -39,6 +39,8 @@ export default function ImportPage() {
   const [csvText, setCsvText] = useState("");
   const [jsonText, setJsonText] = useState("");
   const [importing, setImporting] = useState(false);
+  const [exportFormat, setExportFormat] = useState<"json" | "csv">("json");
+  const [exportDeck, setExportDeck] = useState<string>("");
 
   const loadDecks = async () => {
     try {
@@ -260,6 +262,61 @@ export default function ImportPage() {
     }
   };
 
+  const exportDeckToCsv = async () => {
+    try {
+      if (!exportDeck) {
+        alert("エクスポートするデッキを選択してください");
+        return;
+      }
+
+      await db.initialize();
+      const deckId = parseInt(exportDeck, 10);
+      const deck = await db.decks.get(deckId);
+      if (!deck) {
+        alert("デッキが見つかりません");
+        return;
+      }
+
+      const cards = await db.cards.where("deckId").equals(deckId).toArray();
+
+      const toCsvField = (value: string) => {
+        const safe = (value ?? "").replace(/"/g, '""');
+        return `"${safe}"`;
+      };
+
+      const header = ["問題", "答え", "説明", "タグ", "難易度"];
+      const rows = [header.join(",")];
+
+      for (const card of cards) {
+        const row = [
+          toCsvField(card.question),
+          toCsvField(card.answer),
+          toCsvField(card.description || ""),
+          toCsvField((card.tags || []).join("|")),
+          String(card.difficulty ?? 3),
+        ];
+        rows.push(row.join(","));
+      }
+
+      const csv = rows.join("\n");
+      const dataUri = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+      const date = new Date().toISOString().split("T")[0];
+      const deckNameSafe = (deck.name || "deck").replace(
+        /[^\w\-一-龠ぁ-ゔァ-ヴー々〆〤]/g,
+        "_"
+      );
+      const filename = `wordapp_${deckNameSafe}_${date}.csv`;
+
+      const link = document.createElement("a");
+      link.setAttribute("href", dataUri);
+      link.setAttribute("download", filename);
+      link.click();
+    } catch (error) {
+      console.error("CSVエクスポートに失敗しました:", error);
+      alert("CSVエクスポートに失敗しました");
+    }
+  };
+
   useEffect(() => {
     loadDecks();
   }, []);
@@ -413,23 +470,76 @@ S3とは何ですか？,Amazon Simple Storage Service,AWSのオブジェクト�
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              すべてのフォルダ、デッキ、カードをJSONファイルとしてエクスポートします。
-            </p>
-
-            <Button onClick={exportData} className="w-full">
-              <FileText className="h-4 w-4 mr-2" />
-              データをエクスポート
-            </Button>
-
-            <div className="text-xs text-muted-foreground space-y-2">
-              <p>
-                <strong>エクスポート形式の例:</strong>
-              </p>
-              <pre className="bg-muted p-2 rounded text-xs overflow-x-auto">
-                {JSON.stringify(jsonExample, null, 2)}
-              </pre>
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                エクスポート形式
+              </label>
+              <Select
+                value={exportFormat}
+                onValueChange={(value: "json" | "csv") =>
+                  setExportFormat(value)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="json">JSON形式（全データ）</SelectItem>
+                  <SelectItem value="csv">CSV形式（デッキ単位）</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
+
+            {exportFormat === "json" && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  すべてのフォルダ、デッキ、カードをJSONファイルとしてエクスポートします。
+                </p>
+                <Button onClick={exportData} className="w-full">
+                  <FileText className="h-4 w-4 mr-2" />
+                  JSONをエクスポート
+                </Button>
+                <div className="text-xs text-muted-foreground space-y-2">
+                  <p>
+                    <strong>エクスポート形式の例:</strong>
+                  </p>
+                  <pre className="bg-muted p-2 rounded text-xs overflow-x-auto">
+                    {JSON.stringify(jsonExample, null, 2)}
+                  </pre>
+                </div>
+              </>
+            )}
+
+            {exportFormat === "csv" && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    エクスポートするデッキ
+                  </label>
+                  <Select value={exportDeck} onValueChange={setExportDeck}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="デッキを選択..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {decks.map((deck) => (
+                        <SelectItem key={deck.id} value={deck.id!.toString()}>
+                          {deck.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <p className="text-sm text-muted-foreground">
+                  この形式は列: 問題, 答え, 説明, タグ(|区切り), 難易度
+                  を含みます。
+                </p>
+                <Button onClick={exportDeckToCsv} className="w-full">
+                  <FileText className="h-4 w-4 mr-2" />
+                  CSVをエクスポート
+                </Button>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>

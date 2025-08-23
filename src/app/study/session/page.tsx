@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Check, X, RotateCcw, Eye, EyeOff } from "lucide-react";
@@ -17,7 +17,7 @@ interface StudyResult {
   attempts: number;
 }
 
-export default function StudySessionPage() {
+function StudySessionInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -370,5 +370,13 @@ export default function StudySessionPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function StudySessionPage() {
+  return (
+    <Suspense fallback={<div className="container mx-auto px-4 py-8 text-center">読み込み中...</div>}>
+      <StudySessionInner />
+    </Suspense>
   );
 }

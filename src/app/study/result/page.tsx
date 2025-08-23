@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -13,9 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
-export default function StudyResultPage() {
-  // Avoid prerendering requirement for useSearchParams
-  (globalThis as any).__next_flight__ = true;
+function StudyResultInner() {
   const searchParams = useSearchParams();
 
   const correct = parseInt(searchParams.get("correct") || "0", 10);
@@ -164,5 +163,13 @@ export default function StudyResultPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function StudyResultPage() {
+  return (
+    <Suspense fallback={<div className="container mx-auto px-4 py-8 text-center">読み込み中...</div>}>
+      <StudyResultInner />
+    </Suspense>
   );
 }
