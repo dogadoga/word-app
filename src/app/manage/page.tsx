@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, BookOpen, Folder, MoreHorizontal } from 'lucide-react'
+import { BookOpen, Folder, MoreHorizontal, Upload, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { FolderCreateDialog } from '@/components/FolderCreateDialog'
 import { DeckCreateDialog } from '@/components/DeckCreateDialog'
+import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { db } from '@/lib/database'
 import { Folder as FolderType, Deck } from '@/types'
 
@@ -74,25 +75,32 @@ export default function ManagePage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <Breadcrumb items={[{ label: '単語帳管理' }]} />
+      
       <header className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <Link href="/">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
-          <h1 className="text-3xl font-bold">単語帳管理</h1>
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold mb-2">単語帳管理</h1>
+          <p className="text-muted-foreground">フォルダと単語帳を整理して効率的に学習しましょう</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-4">
-          <Input
-            placeholder="フォルダや単語帳を検索..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1"
-          />
-          <div className="flex gap-2">
+        <div className="flex flex-col lg:flex-row gap-4">
+          <div className="flex-1">
+            <Input
+              placeholder="フォルダや単語帳を検索..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
             <FolderCreateDialog onFolderCreated={handleFolderCreated} />
             <DeckCreateDialog onDeckCreated={handleDeckCreated} />
+            <Link href="/import">
+              <Button variant="outline" className="flex items-center gap-2">
+                <Upload className="h-4 w-4" />
+                <span className="hidden sm:inline">インポート/エクスポート</span>
+                <span className="sm:hidden">データ</span>
+              </Button>
+            </Link>
           </div>
         </div>
       </header>
@@ -158,32 +166,38 @@ export default function ManagePage() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredDecks.map((deck) => (
-                <Card key={deck.id} className="hover:shadow-md transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <BookOpen className="h-4 w-4" />
-                        {deck.name}
-                      </CardTitle>
-                      <Button variant="ghost" size="icon">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    {deck.description && (
-                      <p className="text-sm text-muted-foreground mb-2">
-                        {deck.description}
-                      </p>
-                    )}
-                    <div className="text-sm text-muted-foreground">
-                      フォルダ: {getFolderName(deck.folderId)}
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-1">
-                      更新: {new Date(deck.updatedAt).toLocaleDateString()}
-                    </div>
-                  </CardContent>
-                </Card>
+                <Link key={deck.id} href={`/manage/deck/${deck.id}`}>
+                  <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-lg flex items-center gap-2">
+                          <BookOpen className="h-4 w-4" />
+                          {deck.name}
+                        </CardTitle>
+                        <Button 
+                          variant="ghost" 
+                          size="icon"
+                          onClick={(e) => e.preventDefault()}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      {deck.description && (
+                        <p className="text-sm text-muted-foreground mb-2">
+                          {deck.description}
+                        </p>
+                      )}
+                      <div className="text-sm text-muted-foreground">
+                        フォルダ: {getFolderName(deck.folderId)}
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        更新: {new Date(deck.updatedAt).toLocaleDateString()}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
               ))}
             </div>
           )}
