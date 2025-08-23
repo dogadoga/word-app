@@ -192,6 +192,39 @@ function StudySessionInner() {
     // 学習履歴を保存
     saveStudyHistory(correctCount, incorrectCount, studyTimeSec);
 
+    // セッションスナップショットを保存
+    try {
+      const sessionId = `${Date.now().toString(36)}${Math.random()
+        .toString(36)
+        .slice(2)}`;
+      const snapshot = {
+        sessionId,
+        cardIds: cards.map((c) => c.id!),
+        results: results,
+        startTime,
+        endTime,
+      };
+      if (typeof window !== "undefined") {
+        localStorage.setItem(
+          `study_session_${sessionId}`,
+          JSON.stringify(snapshot)
+        );
+      }
+
+      // 結果画面へ（sessionId を付与）
+      const params = new URLSearchParams({
+        correct: correctCount.toString(),
+        incorrect: incorrectCount.toString(),
+        total: results.length.toString(),
+        time: studyTimeSec.toString(),
+        sessionId,
+      });
+      router.push(`/study/result?${params}`);
+      return;
+    } catch (e) {
+      console.error("セッション保存に失敗しました:", e);
+    }
+
     // 結果画面へ
     const params = new URLSearchParams({
       correct: correctCount.toString(),
