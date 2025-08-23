@@ -62,7 +62,13 @@ export default function StudyPage() {
 
     try {
       let cards: any[] = []
-      const scopeId = parseInt(selectedScope, 10)
+      
+      // プレフィックスを除去してIDを取得
+      const scopeId = selectedScope.startsWith('deck_') 
+        ? parseInt(selectedScope.replace('deck_', ''), 10)
+        : selectedScope.startsWith('folder_')
+        ? parseInt(selectedScope.replace('folder_', ''), 10)
+        : 0
 
       if (selectedScopeType === 'deck') {
         // 特定の単語帳のカードを取得
@@ -97,7 +103,7 @@ export default function StudyPage() {
       // 学習セッションページに遷移
       const params = new URLSearchParams({
         scopeType: selectedScopeType,
-        scopeId: selectedScope,
+        scopeId: scopeId.toString(),
         cardIds: studyCards.map(c => c.id).join(','),
         order: studyOrder,
       })
@@ -118,14 +124,16 @@ export default function StudyPage() {
 
   const scopeOptions = [
     ...filteredDecks.map(deck => ({
-      value: String(deck.id),
+      value: `deck_${deck.id}`,
       label: `📖 ${deck.name}`,
-      type: 'deck' as const
+      type: 'deck' as const,
+      id: deck.id!
     })),
     ...filteredFolders.map(folder => ({
-      value: String(folder.id),
+      value: `folder_${folder.id}`,
       label: `📁 ${folder.name}`,
-      type: 'folder' as const
+      type: 'folder' as const,
+      id: folder.id!
     }))
   ]
 
