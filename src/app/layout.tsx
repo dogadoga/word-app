@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { ErrorMonitoringProvider } from '@/components/ErrorMonitoringProvider'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -28,9 +30,13 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body className={inter.className}>
-        <main className="min-h-screen bg-background">
-          {children}
-        </main>
+        <ErrorBoundary>
+          <ErrorMonitoringProvider>
+            <main className="min-h-screen bg-background">
+              {children}
+            </main>
+          </ErrorMonitoringProvider>
+        </ErrorBoundary>
       </body>
     </html>
   )
