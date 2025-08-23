@@ -31,6 +31,22 @@ export default function StudyPage() {
 
   useEffect(() => {
     loadData();
+    // sessionStorage の設定を反映
+    try {
+      if (typeof window !== "undefined") {
+        const raw = sessionStorage.getItem("study_settings");
+        if (raw) {
+          const s = JSON.parse(raw) as { order?: string; count?: string; checked?: "all" | "checked"; selectedScope?: string; selectedScopeType?: "deck" | "folder" };
+          if (s.order) setStudyOrder(s.order);
+          if (s.count) setStudyCount(s.count);
+          if (s.checked) setCheckedFilter(s.checked);
+          if (s.selectedScope) setSelectedScope(s.selectedScope);
+          if (s.selectedScopeType) setSelectedScopeType(s.selectedScopeType);
+        }
+      }
+    } catch (e) {
+      console.warn("study_settings の読み込みに失敗しました", e);
+    }
   }, []);
 
   const loadData = async () => {
@@ -127,11 +143,29 @@ export default function StudyPage() {
         studyCards: studyCards.length,
       });
 
+      // 設定を sessionStorage に保存
+      try {
+        if (typeof window !== "undefined") {
+          const settings = {
+            order: studyOrder,
+            count: studyCount,
+            checked: checkedFilter,
+            selectedScope,
+            selectedScopeType,
+          };
+          sessionStorage.setItem("study_settings", JSON.stringify(settings));
+        }
+      } catch (e) {
+        console.warn("study_settings の保存に失敗しました", e);
+      }
+
       const params = new URLSearchParams({
         scopeType: selectedScopeType,
         scopeId: scopeId.toString(),
         cardIds: cardIds,
         order: studyOrder,
+        count: studyCount,
+        checked: checkedFilter,
       });
       const url = `/study/session?${params}`;
       console.log("遷移先URL:", url);

@@ -27,9 +27,29 @@ function StudySessionInner() {
   const [results, setResults] = useState<StudyResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [startTime] = useState(new Date());
+  // クエリの設定値を保持
+  const scopeType = (searchParams.get("scopeType") as "deck" | "folder") || "deck";
+  const scopeId = parseInt(searchParams.get("scopeId") || "0", 10);
+  const [sessionOrder, setSessionOrder] = useState<string>(searchParams.get("order") || "shuffle");
+  const [sessionCount, setSessionCount] = useState<number>(parseInt(searchParams.get("count") || "0", 10));
+  const [sessionChecked, setSessionChecked] = useState<"all" | "checked">((searchParams.get("checked") as "all" | "checked") || "all");
   // 直近は再出題キュー機能を無効化（戻ってしまう問題の回避）
 
   useEffect(() => {
+    // sessionStorage の設定を優先
+    try {
+      if (typeof window !== "undefined") {
+        const raw = sessionStorage.getItem("study_settings");
+        if (raw) {
+          const s = JSON.parse(raw) as { order?: string; count?: string; checked?: "all" | "checked" };
+          if (s.order) setSessionOrder(s.order);
+          if (s.count) setSessionCount(parseInt(s.count, 10));
+          if (s.checked) setSessionChecked(s.checked);
+        }
+      }
+    } catch (e) {
+      console.warn("study_settings の読み込みに失敗しました", e);
+    }
     loadStudySession();
   }, []);
 
@@ -203,6 +223,13 @@ function StudySessionInner() {
         results: results,
         startTime,
         endTime,
+        settings: {
+          scopeType,
+          scopeId,
+          order: sessionOrder,
+          count: sessionCount,
+          checked: sessionChecked,
+        },
       };
       if (typeof window !== "undefined") {
         localStorage.setItem(
